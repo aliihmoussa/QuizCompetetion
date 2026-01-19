@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>a1b2c3d4-e5f6-7890-abcd-ef1234567890</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Quiz Competition Platform</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Quiz Platform"/>
+  <Description DefaultValue="Interactive quiz platform for PowerPoint - Create and launch competition quizzes directly from your presentations"/>
+  <IconUrl DefaultValue="https://ivelisse-unlobbied-nonmuscularly.ngrok-free.dev/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://ivelisse-unlobbied-nonmuscularly.ngrok-free.dev/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://ivelisse-unlobbied-nonmuscularly.ngrok-free.dev"/>
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://ivelisse-unlobbied-nonmuscularly.ngrok-free.dev/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="PresentationHost">
+        <DesktopFormFactor>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="QuizPlatformGroup">
+                <Label resid="GroupLabel"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16"/>
+                  <bt:Image size="32" resid="Icon.32x32"/>
+                  <bt:Image size="80" resid="Icon.80x80"/>
+                </Icon>
+                <Control xsi:type="Button" id="AddMultipleChoiceButton">
+                  <Label resid="AddMultipleChoiceLabel"/>
+                  <Supertip>
+                    <Title resid="AddMultipleChoiceTitle"/>
+                    <Description resid="AddMultipleChoiceDescription"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>addMultipleChoice</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="ShowTaskPaneButton">
+                  <Label resid="ShowTaskPaneLabel"/>
+                  <Supertip>
+                    <Title resid="ShowTaskPaneTitle"/>
+                    <Description resid="ShowTaskPaneDescription"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>TaskPane</TaskpaneId>
+                    <SourceLocation resid="TaskPane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://ivelisse-unlobbied-nonmuscularly.ngrok-free.dev/assets/icon-16.png"/>
+        <bt:Image id="Icon.32x32" DefaultValue="https://ivelisse-unlobbied-nonmuscularly.ngrok-free.dev/assets/icon-32.png"/>
+        <bt:Image id="Icon.80x80" DefaultValue="https://ivelisse-unlobbied-nonmuscularly.ngrok-free.dev/assets/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://ivelisse-unlobbied-nonmuscularly.ngrok-free.dev/ribbon.js"/>
+        <bt:Url id="TaskPane.Url" DefaultValue="https://ivelisse-unlobbied-nonmuscularly.ngrok-free.dev/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GroupLabel" DefaultValue="Quiz Platform"/>
+        <bt:String id="AddMultipleChoiceLabel" DefaultValue="Add Multiple Choice"/>
+        <bt:String id="ShowTaskPaneLabel" DefaultValue="Quiz Settings"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="AddMultipleChoiceTitle" DefaultValue="Add Multiple Choice Button"/>
+        <bt:String id="AddMultipleChoiceDescription" DefaultValue="Add a multiple choice question button to the current slide"/>
+        <bt:String id="ShowTaskPaneTitle" DefaultValue="Quiz Settings"/>
+        <bt:String id="ShowTaskPaneDescription" DefaultValue="Configure quiz settings and manage questions"/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
+
+
+
+
+

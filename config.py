@@ -32,6 +32,11 @@ NOTIFICATION_DURATION = 3  # seconds
 ACTIVITY_FEED_MAX_ITEMS = 20  # maximum activities to keep
 STUDENTS_PER_PAGE = 50  # pagination for student list
 
+# PowerPoint Integration Configuration
+POWERPOINT_API_PORT = int(os.getenv('POWERPOINT_API_PORT', '8765'))
+POWERPOINT_API_HOST = os.getenv('POWERPOINT_API_HOST', 'localhost')
+STREAMLIT_SERVER_PORT = int(os.getenv('STREAMLIT_SERVER_PORT', '8501'))
+
 
 
 

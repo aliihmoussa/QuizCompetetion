@@ -8,6 +8,7 @@ from features.quiz import QuizService
 from features.session import SessionService
 from features.scoring import ScoringService
 from features.student import StudentService
+from features.powerpoint import PowerPointService
 from .base_orchestrator import BaseOrchestrator
 
 # Import view modules
@@ -16,6 +17,7 @@ from ui.instructor.quiz_management import QuizManagementView
 from ui.instructor.session_management import SessionManagementView
 from ui.instructor.results import ResultsView
 from ui.instructor.student_management import StudentManagementView
+from ui.instructor.powerpoint_integration import PowerPointIntegrationView
 
 
 class InstructorOrchestrator(BaseOrchestrator):
@@ -33,6 +35,7 @@ class InstructorOrchestrator(BaseOrchestrator):
         self.session_service = None
         self.scoring_service = None
         self.student_service = None
+        self.powerpoint_service = None
         
         # Views - initialized after services
         self.dashboard_view = None
@@ -40,6 +43,7 @@ class InstructorOrchestrator(BaseOrchestrator):
         self.session_view = None
         self.results_view = None
         self.student_view = None
+        self.powerpoint_view = None
     
     def _init_services(self):
         """Initialize all services with database session (lazy loading)"""
@@ -49,6 +53,7 @@ class InstructorOrchestrator(BaseOrchestrator):
             self.session_service = SessionService(db)
             self.scoring_service = ScoringService(db)
             self.student_service = StudentService(db)
+            self.powerpoint_service = PowerPointService(db)
             
             # Initialize views with services
             self.dashboard_view = InstructorDashboardView(
@@ -72,11 +77,20 @@ class InstructorOrchestrator(BaseOrchestrator):
                 self.student_service,
                 self.scoring_service
             )
+            self.powerpoint_view = PowerPointIntegrationView(
+                self.powerpoint_service,
+                self.quiz_service
+            )
     
     def show_dashboard(self):
         """Main dashboard entry point - routes to appropriate view"""
         self._init_services()
         instructor_id = self._get_user_uuid()
+        
+        # Determine default tab (Active Session if launched from PowerPoint)
+        default_tab_index = 0
+        if 'active_session_id' in st.session_state:
+            default_tab_index = 2  # Active Session tab
         
         # Navigation tabs
         tabs = st.tabs([
@@ -84,7 +98,8 @@ class InstructorOrchestrator(BaseOrchestrator):
             "📝 My Quizzes",
             "🎮 Active Session",
             "📈 Results",
-            "👥 Students"
+            "👥 Students",
+            "📊 PowerPoint"
         ])
         
         with tabs[0]:
@@ -94,6 +109,9 @@ class InstructorOrchestrator(BaseOrchestrator):
             self.quiz_view.render(instructor_id)
         
         with tabs[2]:
+            # If launched from PowerPoint, show message
+            if 'active_session_id' in st.session_state and 'powerpoint_launch_success' in st.session_state:
+                st.info("🎯 Session launched from PowerPoint. Monitor your quiz session below.")
             self.session_view.render(instructor_id)
         
         with tabs[3]:
@@ -101,4 +119,7 @@ class InstructorOrchestrator(BaseOrchestrator):
         
         with tabs[4]:
             self.student_view.render(instructor_id)
+        
+        with tabs[5]:
+            self.powerpoint_view.render(instructor_id)
 

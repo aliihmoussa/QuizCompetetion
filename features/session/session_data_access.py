@@ -9,6 +9,8 @@ from datetime import datetime
 from database.models.quiz_session import QuizSession
 from database.models.session_participiant import SessionParticipant
 from database.models.quiz import Quiz
+from database.models.question import Question
+from database.models.student_ansawer import StudentAnswer
 from database.models import SessionStatus
 from database.base_data_access import BaseDataAccess
 
@@ -178,7 +180,7 @@ class SessionDataAccess(BaseDataAccess):
         """Get active sessions with participant counts and quiz details"""
         results = self.db.query(
             QuizSession,
-            func.count(SessionParticipant.id).label('participant_count')
+            func.count(SessionParticipant.id.distinct()).label('participant_count')
         ).join(
             Quiz,
             QuizSession.quiz_id == Quiz.id
@@ -190,12 +192,28 @@ class SessionDataAccess(BaseDataAccess):
             QuizSession.status == SessionStatus.ACTIVE
         ).group_by(QuizSession.id, Quiz.id).all()
         
-        return [
-            {
+        session_list = []
+        for session, participant_count in results:
+            # Get question count for the quiz
+            question_count = (self.db.query(func.count(Question.id))
+                           .filter(Question.quiz_id == session.quiz_id)
+                           .scalar() or 0)
+            
+            # Get total answers for the session
+            total_answers = (self.db.query(func.count(StudentAnswer.id))
+                           .filter(StudentAnswer.session_id == session.id)
+                           .scalar() or 0)
+            
+            session_list.append({
                 'session': session,
-                'participant_count': count,
-                'quiz_title': session.quiz.title
-            }
-            for session, count in results
-        ]
+                'participant_count': participant_count or 0,
+                'quiz_title': session.quiz.title,
+                'stats': {
+                    'participant_count': participant_count or 0,
+                    'question_count': question_count,
+                    'total_answers': total_answers
+                }
+            })
+        
+        return session_list
 

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz Platform Settings</title>
+    
+    <!-- Office.js -->
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" type="text/css" href="src/css/taskpane.css" />
+</head>
+<body>
+    <!-- Initial loading indicator - shows immediately -->
+    <div id="initial-loading" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 20px; text-align: center;">
+        <div style="width: 40px; height: 40px; border: 4px solid #f3f4f6; border-top: 4px solid #2563eb; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 16px;"></div>
+        <p style="color: #6b7280; margin: 0;">Loading Quiz Platform...</p>
+    </div>
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    
+    <div id="app" style="display: none;">
+        <!-- Component containers - components will be loaded here -->
+        <div id="auth-container"></div>
+        <div id="quiz-container"></div>
+        <div id="question-container"></div>
+        <div id="settings-container"></div>
+        <div id="session-container"></div>
+        <div id="loading-container"></div>
+        <div id="modal-container"></div>
+    </div>
+
+    <!-- Scripts - Load in order -->
+    <script type="text/javascript" src="src/js/component-loader.js"></script>
+    <script type="text/javascript" src="src/js/api-client.js"></script>
+    <script type="text/javascript" src="src/js/presentation-handler.js"></script>
+    <script type="text/javascript" src="src/js/taskpane.js"></script>
+    
+    <!-- Initialize components after DOM is ready -->
+    <script type="text/javascript">
+        // Wait for Office.js to be ready, then load components
+        Office.onReady((info) => {
+            if (info.host === Office.HostType.PowerPoint) {
+                console.log('Office.js ready, loading components...');
+                
+                let componentsLoaded = false;
+                const MAX_WAIT_TIME = 5000; // 5 seconds max wait
+                
+                // Set timeout to show fallback if components don't load
+                const timeoutId = setTimeout(() => {
+                    if (!componentsLoaded) {
+                        console.warn('Components taking too long to load, showing fallback...');
+                        const loading = document.getElementById('initial-loading');
+                        if (loading) loading.style.display = 'none';
+                        const app = document.getElementById('app');
+                        if (app) {
+                            app.style.display = 'block';
+                            // Show basic auth form as fallback
+                            app.innerHTML = `
+                                <div style="padding: 20px;">
+                                    <h2>🔐 Authentication</h2>
+                                    <div style="margin-top: 16px;">
+                                        <div style="margin-bottom: 12px;">
+                                            <label style="display: block; margin-bottom: 4px; font-weight: 500;">Email:</label>
+                                            <input type="email" id="email" placeholder="instructor@example.com" style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;" />
+                                        </div>
+                                        <div style="margin-bottom: 12px;">
+                                            <label style="display: block; margin-bottom: 4px; font-weight: 500;">Password:</label>
+                                            <input type="password" id="password" placeholder="Enter password" style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px;" />
+                                        </div>
+                                        <button id="login-btn" style="width: 100%; padding: 10px; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 500;">Login</button>
+                                        <div id="auth-error" style="display: none; margin-top: 12px; padding: 8px; background: #fee2e2; color: #dc2626; border-radius: 4px; font-size: 14px;"></div>
+                                    </div>
+                                    <div style="margin-top: 20px; padding: 12px; background: #fef3c7; border-radius: 4px; font-size: 12px;">
+                                        <strong>Note:</strong> Some features may not be available. If you see this message, try refreshing the add-in.
+                                    </div>
+                                </div>
+                            `;
+                            // Try to initialize basic login functionality
+                            const loginBtn = document.getElementById('login-btn');
+                            if (loginBtn && window.apiClient) {
+                                loginBtn.addEventListener('click', async () => {
+                                    const email = document.getElementById('email').value;
+                                    const password = document.getElementById('password').value;
+                                    const errorDiv = document.getElementById('auth-error');
+                                    if (!email || !password) {
+                                        if (errorDiv) {
+                                            errorDiv.textContent = 'Please enter both email and password';
+                                            errorDiv.style.display = 'block';
+                                        }
+                                        return;
+                                    }
+                                    try {
+                                        const response = await window.apiClient.authenticateInstructor(email, password);
+                                        location.reload(); // Reload to get full UI
+                                    } catch (error) {
+                                        if (errorDiv) {
+                                            errorDiv.textContent = error.message || 'Login failed';
+                                            errorDiv.style.display = 'block';
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                    }
+                }, MAX_WAIT_TIME);
+                
+                // Wait a bit for component-loader to be available
+                setTimeout(() => {
+                    // Load all components
+                    if (window.componentLoader && typeof window.componentLoader.loadAllComponents === 'function') {
+                        window.componentLoader.loadAllComponents().then(() => {
+                            componentsLoaded = true;
+                            clearTimeout(timeoutId);
+                            console.log('✅ All components loaded successfully');
+                            // Hide loading indicator
+                            const loading = document.getElementById('initial-loading');
+                            if (loading) loading.style.display = 'none';
+                            // Show app
+                            const app = document.getElementById('app');
+                            if (app) app.style.display = 'block';
+                            // Signal that components are ready
+                            window.componentsReady = true;
+                            // Dispatch custom event
+                            window.dispatchEvent(new CustomEvent('componentsLoaded'));
+                        }).catch((error) => {
+                            componentsLoaded = true; // Mark as attempted
+                            clearTimeout(timeoutId);
+                            console.error('❌ Failed to load components:', error);
+                            window.componentsReady = false;
+                            // Hide loading indicator
+                            const loading = document.getElementById('initial-loading');
+                            if (loading) loading.style.display = 'none';
+                            // Show user-friendly error
+                            const app = document.getElementById('app');
+                            if (app) {
+                                app.style.display = 'block';
+                                app.innerHTML = `
+                                    <div style="padding: 20px; text-align: center;">
+                                        <h3 style="color: #dc2626;">⚠️ Add-in Loading Error</h3>
+                                        <p>Failed to load add-in components. This might be due to:</p>
+                                        <ul style="text-align: left; display: inline-block; margin: 16px 0;">
+                                            <li>Network connectivity issues</li>
+                                            <li>Component files not accessible</li>
+                                            <li>CORS restrictions</li>
+                                        </ul>
+                                        <p style="font-size: 12px; color: #6b7280; margin-top: 16px;">Error: ${error.message}</p>
+                                        <button onclick="location.reload()" style="margin-top: 16px; padding: 8px 16px; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                            Retry
+                                        </button>
+                                    </div>
+                                `;
+                            }
+                        });
+                    } else {
+                        console.error('Component loader not available');
+                        clearTimeout(timeoutId);
+                        // Hide loading indicator
+                        const loading = document.getElementById('initial-loading');
+                        if (loading) loading.style.display = 'none';
+                        // Show app
+                        const app = document.getElementById('app');
+                        if (app) app.style.display = 'block';
+                        // Fallback: try to initialize anyway
+                        console.log('Attempting to initialize without component loader...');
+                        window.componentsReady = true;
+                    }
+                }, 200);
+            }
+        });
+    </script>
+</body>
+</html>

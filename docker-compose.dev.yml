@@ -1,0 +1,92 @@
+# Development docker-compose with hot reload
+# Use: docker-compose -f docker-compose.dev.yml up
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: quiz-postgres-dev
+    environment:
+      POSTGRES_USER: ${DB_USER:-quizuser}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-quizpass}
+      POSTGRES_DB: ${DB_NAME:-quizdb}
+    ports:
+      - "5410:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quizuser -d quizdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  streamlit-app:
+    build: .
+    container_name: quiz-streamlit-dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-quizdb}
+      DB_USER: ${DB_USER:-quizuser}
+      DB_PASSWORD: ${DB_PASSWORD:-quizpass}
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./:/app
+      # Exclude unnecessary files from volume
+      - /app/venv
+      - /app/__pycache__
+      - /app/.pytest_cache
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0 --server.runOnSave=true
+    restart: unless-stopped
+
+  powerpoint-api:
+    build: .
+    container_name: quiz-powerpoint-api-dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+      streamlit-app:
+        condition: service_started
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-quizdb}
+      DB_USER: ${DB_USER:-quizuser}
+      DB_PASSWORD: ${DB_PASSWORD:-quizpass}
+      POWERPOINT_API_PORT: ${POWERPOINT_API_PORT:-8765}
+      POWERPOINT_API_HOST: ${POWERPOINT_API_HOST:-0.0.0.0}
+      STREAMLIT_SERVER_PORT: ${STREAMLIT_SERVER_PORT:-8501}
+    ports:
+      - "${POWERPOINT_API_PORT:-8765}:8765"
+    volumes:
+      - ./:/app
+      - /app/venv
+      - /app/__pycache__
+    command: python3 -m uvicorn api.powerpoint_server:app --host 0.0.0.0 --port 8765 --reload
+    restart: unless-stopped
+
+  addin-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.addin
+    container_name: quiz-addin-server-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./addin:/app/addin
+    command: python3 -m http.server 3000 --directory /app/addin
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+
+
+
+
+
+
+

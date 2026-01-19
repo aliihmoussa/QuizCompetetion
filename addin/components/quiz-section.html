@@ -1,0 +1,28 @@
+<!-- Quiz Management Section -->
+<div id="quiz-section" class="section" style="display: none;">
+    <h2>📚 Quiz Management</h2>
+    
+    <div class="form-group">
+        <label for="quiz-select">Select Quiz:</label>
+        <select id="quiz-select" class="form-select">
+            <option value="">Loading quizzes...</option>
+        </select>
+        <button id="refresh-quizzes-btn" class="btn btn-secondary" style="margin-top: 8px; width: auto; padding: 6px 12px;">Refresh</button>
+    </div>
+    
+    <div class="form-group" style="margin-top: 16px;">
+        <label>Or create new quiz:</label>
+        <input type="text" id="new-quiz-title" placeholder="Enter quiz title" />
+        <input type="text" id="new-quiz-description" placeholder="Enter quiz description (optional)" style="margin-top: 8px;" />
+        <button id="create-quiz-btn" class="btn btn-primary" style="margin-top: 8px;">Create New Quiz</button>
+    </div>
+    
+    <div id="quiz-status" class="status-message" style="display: none;"></div>
+    
+    <div id="current-quiz-info" style="display: none; margin-top: 16px; padding: 12px; background: #f9fafb; border-radius: 6px;">
+        <strong>Current Quiz:</strong>
+        <div id="current-quiz-title" style="font-weight: 600; margin-top: 4px;"></div>
+        <div id="current-quiz-questions" style="font-size: 12px; color: #6b7280; margin-top: 4px;"></div>
+    </div>
+</div>
+

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiz Platform Settings</title>
+    
+    <!-- Office.js -->
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" type="text/css" href="../css/taskpane.css" />
+</head>
+<body>
+    <div id="app">
+        <!-- Component containers - components will be loaded here -->
+        <div id="auth-container"></div>
+        <div id="quiz-container"></div>
+        <div id="question-container"></div>
+        <div id="settings-container"></div>
+        <div id="session-container"></div>
+        <div id="loading-container"></div>
+        <div id="modal-container"></div>
+    </div>
+
+    <!-- Scripts - Load in order -->
+    <script type="text/javascript" src="../js/component-loader.js"></script>
+    <script type="text/javascript" src="../js/api-client.js"></script>
+    <script type="text/javascript" src="../js/presentation-handler.js"></script>
+    <script type="text/javascript" src="../js/taskpane.js"></script>
+    
+    <!-- Initialize components after DOM is ready -->
+    <script type="text/javascript">
+        // Wait for Office.js to be ready, then load components
+        Office.onReady((info) => {
+            if (info.host === Office.HostType.PowerPoint) {
+                // Load all components
+                if (window.componentLoader) {
+                    window.componentLoader.loadAllComponents().then(() => {
+                        console.log('Components loaded, initializing application...');
+                        // Components are loaded, taskpane.js will handle initialization
+                    });
+                } else {
+                    console.error('Component loader not available');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Question Results</title>
+    
+    <!-- Office.js -->
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            background: white;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 0;
+            border-radius: 12px;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 2px solid #e5e7eb;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: white;
+            border: none;
+            padding: 0;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .results-question-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #f3f4f6;
+            border-radius: 6px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #d1d5db;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-question-counter {
+            flex: 1;
+            text-align: center;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .results-question-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+        }
+
+        .results-summary {
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #eff6ff;
+            border-radius: 8px;
+        }
+
+        .results-summary strong {
+            color: #2563eb;
+            font-size: 18px;
+        }
+
+        .results-distribution {
+            margin-bottom: 20px;
+        }
+
+        .results-distribution h3 {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .option-bar {
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 6px;
+            border-left: 4px solid #d1d5db;
+            transition: all 0.2s;
+        }
+
+        .option-bar.correct {
+            border-left-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .option-bar:hover {
+            background: #f3f4f6;
+        }
+
+        .option-bar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .option-label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .option-label.correct {
+            color: #10b981;
+        }
+
+        .option-count {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .option-percentage {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .option-percentage-fill {
+            height: 100%;
+            background: #2563eb;
+            transition: width 0.3s ease;
+        }
+
+        .option-percentage-fill.correct {
+            background: #10b981;
+        }
+
+        .results-responses {
+            margin-top: 20px;
+        }
+
+        .results-responses h3 {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .response-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f9fafb;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .response-item.correct {
+            background: #ecfdf5;
+            border-left: 3px solid #10b981;
+        }
+
+        .response-item.incorrect {
+            background: #fef2f2;
+            border-left: 3px solid #ef4444;
+        }
+
+        .response-student {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .response-answer {
+            color: #6b7280;
+            font-family: monospace;
+            padding: 4px 8px;
+            background: white;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .response-answer.correct {
+            background: #10b981;
+            color: white;
+        }
+
+        .response-answer.incorrect {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* All Questions View Styles */
+        .question-card {
+            margin-bottom: 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-card-header {
+            padding: 16px;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-card-header:hover {
+            background: #f3f4f6;
+        }
+
+        .question-card-header.active {
+            background: #eff6ff;
+            border-bottom: 2px solid #2563eb;
+        }
+
+        .question-number {
+            font-weight: 600;
+            color: #2563eb;
+            font-size: 14px;
+            margin-right: 12px;
+        }
+
+        .question-title {
+            flex: 1;
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 15px;
+        }
+
+        .question-stats {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .question-stats-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .expand-icon {
+            font-size: 18px;
+            color: #6b7280;
+            transition: transform 0.2s;
+        }
+
+        .question-card-header.active .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .question-card-content {
+            padding: 16px;
+            display: none;
+        }
+
+        .question-card-content.expanded {
+            display: block;
+        }
+
+        .compact-option-bar {
+            margin-bottom: 8px;
+            padding: 8px;
+            background: #f9fafb;
+            border-radius: 4px;
+            border-left: 3px solid #d1d5db;
+            font-size: 13px;
+        }
+
+        .compact-option-bar.correct {
+            border-left-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .compact-option-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .compact-percentage {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .compact-percentage-fill {
+            height: 100%;
+            background: #2563eb;
+            transition: width 0.3s ease;
+        }
+
+        .compact-percentage-fill.correct {
+            background: #10b981;
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📊 Question Results</h2>
+            <button id="close-results-dialog" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Summary Header -->
+            <div id="results-summary-header" style="margin-bottom: 16px; padding: 12px; background: #eff6ff; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="color: #2563eb; font-size: 16px;">Total Questions: <span id="total-questions-display">0</span></strong>
+                    </div>
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <button id="refresh-results-btn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">🔄 Refresh</button>
+                        <span style="font-size: 12px; color: #6b7280;">Click to expand questions</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- All Questions Container -->
+            <div id="all-questions-container"></div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        let allQuestionsData = [];
+        let expandedQuestionIndex = null; // Track which question is expanded
+
+        // Initialize Office.js
+        Office.onReady((info) => {
+            console.log('Results dialog initialized');
+            
+            // Set up event listeners
+            document.getElementById('close-results-dialog').addEventListener('click', closeDialog);
+            document.getElementById('refresh-results-btn').addEventListener('click', refreshResults);
+        });
+
+        // Handle messages from parent
+        // In Office.js dialogs, when parent calls dialog.messageParent(), 
+        // the message is received here. We need to parse it and handle it.
+        // Note: The actual mechanism depends on Office.js version, but typically
+        // messages are received through the messageParent callback or event handlers
+        
+        // For Office.js, we'll use URL parameters or postMessage
+        // Let's check URL params first, then set up message listener
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialData = urlParams.get('data');
+        if (initialData) {
+            try {
+                const message = JSON.parse(decodeURIComponent(initialData));
+                handleDialogMessage(message);
+            } catch (e) {
+                console.error('Error parsing initial data:', e);
+            }
+        }
+        
+        // Also listen for postMessage (for updates)
+        // Note: Office.js dialogs don't support standard postMessage from parent
+        // So we'll use a polling mechanism instead
+        window.addEventListener('message', function(event) {
+            // Only accept messages from same origin
+            if (event.origin === window.location.origin) {
+                try {
+                    const message = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+                    handleDialogMessage(message);
+                } catch (e) {
+                    console.error('Error parsing message:', e);
+                }
+            }
+        });
+        
+        // Store reference to update poll interval
+        let updatePollInterval = null;
+        
+        // Function to start polling for updates
+        function startUpdatePolling() {
+            // Clear any existing interval
+            if (updatePollInterval) {
+                clearInterval(updatePollInterval);
+            }
+            
+            // Poll every 10 seconds to request fresh results (less frequent to avoid prompts)
+            // Note: Parent will reload dialog with fresh data when available
+            // User can also manually refresh using the refresh button
+            updatePollInterval = setInterval(() => {
+                try {
+                    Office.context.ui.messageParent(JSON.stringify({
+                        type: 'requestUpdate'
+                    }));
+                } catch (e) {
+                    // Dialog might be closed, clear interval
+                    clearInterval(updatePollInterval);
+                    updatePollInterval = null;
+                }
+            }, 10000); // Poll every 10 seconds (less frequent)
+        }
+        
+        // Start polling for updates
+        startUpdatePolling();
+        
+        // Function to refresh results (manual refresh button)
+        function refreshResults() {
+            // Request parent to reload us with fresh data
+            try {
+                const refreshBtn = document.getElementById('refresh-results-btn');
+                refreshBtn.disabled = true;
+                refreshBtn.textContent = '🔄 Refreshing...';
+                
+                Office.context.ui.messageParent(JSON.stringify({
+                    type: 'reloadDialog'
+                }));
+                
+                // Re-enable button after a delay (in case reload doesn't happen)
+                setTimeout(() => {
+                    refreshBtn.disabled = false;
+                    refreshBtn.textContent = '🔄 Refresh';
+                }, 2000);
+            } catch (e) {
+                console.error('Error requesting dialog reload:', e);
+                const refreshBtn = document.getElementById('refresh-results-btn');
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.textContent = '🔄 Refresh';
+                }
+            }
+        }
+        
+        function handleDialogMessage(message) {
+            console.log('Dialog received message:', message);
+            
+            if (message.type === 'displayAllResults') {
+                displayAllQuestions(message.allResults || []);
+                if (message.totalQuestions !== undefined) {
+                    document.getElementById('total-questions-display').textContent = message.totalQuestions;
+                }
+            } else if (message.type === 'displayResults') {
+                // Legacy support: convert single result to all results format
+                displayAllQuestions([{
+                    question_id: 'current',
+                    question_order: 1,
+                    question_text: message.data?.question_text || 'Question',
+                    results: message.data
+                }]);
+            }
+        }
+
+        function displayAllQuestions(questionsData) {
+            allQuestionsData = questionsData;
+            const container = document.getElementById('all-questions-container');
+            
+            if (!questionsData || questionsData.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 20px;">No questions available</p>';
+                return;
+            }
+            
+            let html = '';
+            
+            questionsData.forEach((questionData, index) => {
+                const results = questionData.results;
+                const questionNum = index + 1;
+                const isExpanded = expandedQuestionIndex === index;
+                
+                if (results && results.error) {
+                    // Error state
+                    html += `
+                        <div class="question-card">
+                            <div class="question-card-header">
+                                <span class="question-number">Q${questionNum}</span>
+                                <span class="question-title">${questionData.question_text || 'Error loading question'}</span>
+                                <div class="question-stats">
+                                    <span style="color: #ef4444;">Error</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const totalResponses = results?.total_responses || 0;
+                    const correctAnswer = results?.correct_answer || [];
+                    
+                    html += `
+                        <div class="question-card">
+                            <div class="question-card-header ${isExpanded ? 'active' : ''}" onclick="toggleQuestion(${index})">
+                                <span class="question-number">Q${questionNum}</span>
+                                <span class="question-title">${questionData.question_text || results?.question_text || 'Question'}</span>
+                                <div class="question-stats">
+                                    <div class="question-stats-item">
+                                        <span>📊</span>
+                                        <span>${totalResponses} responses</span>
+                                    </div>
+                                    <div class="question-stats-item">
+                                        <span>✓</span>
+                                        <span>${correctAnswer.join(', ')}</span>
+                                    </div>
+                                </div>
+                                <span class="expand-icon">▼</span>
+                            </div>
+                            <div class="question-card-content ${isExpanded ? 'expanded' : ''}">
+                                ${renderQuestionDetails(results)}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function renderQuestionDetails(results) {
+            if (!results || results.error) {
+                return '<p style="color: #ef4444; padding: 12px;">Error loading results</p>';
+            }
+            
+            let html = '';
+            
+            // Summary
+            html += `
+                <div class="results-summary" style="margin-bottom: 16px;">
+                    <strong>Total Responses:</strong> ${results.total_responses || 0}<br/>
+                    <strong>Correct Answer:</strong> ${(results.correct_answer || []).join(', ')}
+                </div>
+            `;
+            
+            // Distribution (compact view)
+            html += '<div style="margin-bottom: 16px;"><h3 style="font-size: 13px; color: #6b7280; margin-bottom: 8px; text-transform: uppercase;">Answer Distribution</h3>';
+            
+            if (results.option_distribution) {
+                const sortedOptions = Object.keys(results.option_distribution).sort();
+                for (const optionLetter of sortedOptions) {
+                    const optionData = results.option_distribution[optionLetter];
+                    const isCorrect = optionData.is_correct;
+                    const percentage = optionData.percentage || 0;
+                    const count = optionData.count || 0;
+                    
+                    html += `
+                        <div class="compact-option-bar ${isCorrect ? 'correct' : ''}">
+                            <div class="compact-option-header">
+                                <span style="font-weight: 600; color: ${isCorrect ? '#10b981' : '#374151'};">
+                                    ${optionLetter}. ${optionData.text || ''} ${isCorrect ? '✓' : ''}
+                                </span>
+                                <span style="font-size: 12px; color: #6b7280;">${count} (${percentage}%)</span>
+                            </div>
+                            <div class="compact-percentage">
+                                <div class="compact-percentage-fill ${isCorrect ? 'correct' : ''}" 
+                                     style="width: ${percentage}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            html += '</div>';
+            
+            // Student responses (compact)
+            if (results.student_responses && results.student_responses.length > 0) {
+                html += '<div><h3 style="font-size: 13px; color: #6b7280; margin-bottom: 8px; text-transform: uppercase;">Student Responses</h3>';
+                
+                results.student_responses.forEach(response => {
+                    const isCorrect = response.is_correct;
+                    html += `
+                        <div class="response-item ${isCorrect ? 'correct' : 'incorrect'}" style="margin-bottom: 6px; padding: 8px; font-size: 12px;">
+                            <span class="response-student">${response.student_name || 'Unknown'}</span>
+                            <span class="response-answer ${isCorrect ? 'correct' : 'incorrect'}">
+                                ${response.option || ''}: ${response.option_text || ''}
+                            </span>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+            } else {
+                html += '<p style="color: #6b7280; font-style: italic; font-size: 12px;">No responses yet</p>';
+            }
+            
+            return html;
+        }
+
+        function toggleQuestion(index) {
+            // Toggle expansion
+            if (expandedQuestionIndex === index) {
+                expandedQuestionIndex = null; // Collapse
+            } else {
+                expandedQuestionIndex = index; // Expand
+            }
+            
+            // Re-render to update UI
+            displayAllQuestions(allQuestionsData);
+            
+            // Scroll to expanded question
+            if (expandedQuestionIndex !== null) {
+                const questionCard = document.querySelectorAll('.question-card')[index];
+                if (questionCard) {
+                    questionCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+
+        // Make toggleQuestion available globally
+        window.toggleQuestion = toggleQuestion;
+
+        function closeDialog() {
+            // Stop polling
+            if (updatePollInterval) {
+                clearInterval(updatePollInterval);
+                updatePollInterval = null;
+            }
+            
+            try {
+                Office.context.ui.messageParent(JSON.stringify({
+                    type: 'closeDialog'
+                }));
+            } catch (e) {
+                console.error('Error sending close message:', e);
+            }
+            // Close the dialog
+            try {
+                Office.context.ui.closeContainer();
+            } catch (e) {
+                console.error('Error closing dialog:', e);
+            }
+        }
+    </script>
+</body>
+</html>
+

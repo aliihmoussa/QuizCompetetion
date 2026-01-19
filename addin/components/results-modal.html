@@ -1,0 +1,25 @@
+<!-- Results Popup Modal -->
+<div id="results-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📊 Question Results</h2>
+            <button id="close-results-modal" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Question Navigation -->
+            <div id="results-question-navigation" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 12px; background: #f3f4f6; border-radius: 6px;">
+                <button id="prev-question-btn" class="btn btn-secondary" style="flex: 0 0 auto;">← Previous</button>
+                <div id="results-question-counter" style="flex: 1; text-align: center; font-weight: 600; color: #374151;">
+                    Question <span id="current-question-num">1</span> of <span id="total-questions-num">0</span>
+                </div>
+                <button id="next-question-btn" class="btn btn-secondary" style="flex: 0 0 auto;">Next →</button>
+            </div>
+            
+            <div id="results-question-text" class="results-question-text"></div>
+            <div id="results-summary" class="results-summary"></div>
+            <div id="results-distribution" class="results-distribution"></div>
+            <div id="results-responses" class="results-responses"></div>
+        </div>
+    </div>
+</div>
+

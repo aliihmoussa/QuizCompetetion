@@ -1,0 +1,32 @@
+<!-- Session Management Section -->
+<div id="session-section" class="section" style="display: none;">
+    <h2>🎮 Active Session</h2>
+    <div id="session-info">
+        <div class="info-item">
+            <strong>Session Code:</strong>
+            <span id="session-code" class="code-display">-</span>
+            <div id="qr-code-container" style="margin-top: 12px; text-align: center;"></div>
+        </div>
+        <div class="info-item">
+            <strong>Status:</strong>
+            <span id="session-status">Not started</span>
+        </div>
+        <div class="info-item">
+            <strong>Participants:</strong>
+            <span id="participant-count">0</span>
+        </div>
+        <div class="info-item">
+            <strong>Quiz:</strong>
+            <span id="session-quiz-title">-</span>
+        </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+        <button id="start-session-btn" class="btn btn-primary" style="flex: 1;">Start Session</button>
+        <button id="end-session-btn" class="btn btn-danger" style="flex: 1; display: none;">End Session</button>
+    </div>
+    <div style="display: flex; gap: 8px; margin-top: 8px;">
+        <button id="view-results-btn" class="btn btn-secondary" style="flex: 1; display: none;">📊 View Question Results</button>
+    </div>
+    <div id="session-status-message" class="status-message" style="display: none; margin-top: 12px;"></div>
+</div>
+

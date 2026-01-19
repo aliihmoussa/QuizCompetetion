@@ -351,7 +351,7 @@ class QuizParticipationView:
                     key=f"option_{option.id}_{question.id}",
                     use_container_width=True
                 ):
-                    self._submit_answer(session.id, question.id, option.id, student_id, all_questions, current_index)
+                    self._submit_answer(session.id, student_id, question.id, option.id, all_questions, current_index)
                 st.markdown('</div>', unsafe_allow_html=True)
             
             if i + 1 < len(options):
@@ -365,7 +365,7 @@ class QuizParticipationView:
                         key=f"option_{option.id}_{question.id}",
                         use_container_width=True
                     ):
-                        self._submit_answer(session.id, question.id, option.id, student_id, all_questions, current_index)
+                        self._submit_answer(session.id, student_id, question.id, option.id, all_questions, current_index)
                     st.markdown('</div>', unsafe_allow_html=True)
     
     def _render_navigation(self, current_index, total_questions, answered_ids):
@@ -384,19 +384,23 @@ class QuizParticipationView:
                     st.session_state.current_question_index += 1
                     st.rerun()
     
-    def _submit_answer(self, session_id, question_id, option_id, student_id, all_questions, current_index):
+    def _submit_answer(self, session_id, student_id, question_id, option_id, all_questions, current_index):
         """Submit answer and move to next question"""
-        result = self.scoring_service.submit_answer(session_id, student_id, question_id, option_id)
-        
-        if result['success']:
-            # Move to next question
-            if current_index < len(all_questions) - 1:
-                st.session_state.current_question_index += 1
+        try:
+            result = self.scoring_service.submit_answer(session_id, student_id, question_id, option_id)
+            
+            # submit_answer returns StudentAnswer object, not a dict
+            if result:
+                # Move to next question
+                if current_index < len(all_questions) - 1:
+                    st.session_state.current_question_index += 1
+                else:
+                    st.session_state.current_question_index = len(all_questions)
+                st.rerun()
             else:
-                st.session_state.current_question_index = len(all_questions)
-            st.rerun()
-        else:
-            st.error(f"Error submitting answer: {result.get('message')}")
+                st.error("Error submitting answer: No result returned")
+        except Exception as e:
+            st.error(f"Error submitting answer: {e}")
     
     def _render_leaderboard(self, session, student_id):
         """Render leaderboard"""

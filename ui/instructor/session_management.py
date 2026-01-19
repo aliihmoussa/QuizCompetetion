@@ -43,6 +43,24 @@ class SessionManagementView:
             # Get all active sessions for this instructor
             active_sessions = self.session_service.get_active_sessions_with_details(instructor_id)
             
+            # Check if there's a pending session from PowerPoint that might not be in active list yet
+            if not active_sessions and 'active_session_id' in st.session_state:
+                session_id = st.session_state.active_session_id
+                session = self.session_service.get_session(session_id)
+                
+                # If session exists and belongs to this instructor, add it to the list
+                if session and str(session.instructor_id) == str(instructor_id):
+                    # Create a session detail entry similar to get_active_sessions_with_details format
+                    participants = self.session_service.get_participants(session_id)
+                    all_answers = self.scoring_service.get_answers_by_session(session_id)
+                    
+                    active_sessions = [{
+                        'session': session,
+                        'quiz_title': session.quiz.title,
+                        'participant_count': len(participants),
+                        'total_answers': len(all_answers)
+                    }]
+            
             if not active_sessions:
                 ui.empty_state(
                     "🎮",

@@ -49,7 +49,8 @@ class AuthOrchestrator(BaseOrchestrator):
         """Display login form"""
         st.subheader("Login")
         
-        with st.form("login_form"):
+        # Use form for better UX
+        with st.form("login_form", clear_on_submit=False):
             username = st.text_input("Username", key="login_username")
             password = st.text_input("Password", type="password", key="login_password")
             submit = st.form_submit_button("Login", use_container_width=True)
@@ -58,7 +59,10 @@ class AuthOrchestrator(BaseOrchestrator):
                 if not username or not password:
                     st.error("Please enter both username and password")
                 else:
-                    self._handle_login(username, password)
+                    # Call login handler directly
+                    # This will set session state and trigger rerun
+                    st.info("🔐 Attempting to login...")
+                    self._handle_login(username.strip(), password)
     
     def show_register_form(self):
         """Display registration form"""
@@ -79,23 +83,35 @@ class AuthOrchestrator(BaseOrchestrator):
     
     def _handle_login(self, username: str, password: str):
         """Handle login logic (private method)"""
-        self._init_services()
-        
         try:
+            self._init_services()
+            
+            # Authenticate user
             user = self.auth_service.authenticate(username, password)
             
             if user:
-                # Set session state (convert UUID to string for serialization)
+                # Set session state (convert UUID and Enum to string for serialization)
                 st.session_state.user_id = str(user.id)
                 st.session_state.username = user.username
-                st.session_state.role = user.role
+                # Store role as string value for Streamlit session state compatibility
+                st.session_state.role = user.role.value if hasattr(user.role, 'value') else str(user.role)
                 st.session_state.authenticated = True
-                st.success(f"Welcome back, {user.username}!")
+                
+                # Check if there's a pending PowerPoint session to navigate to
+                if 'pending_powerpoint_session_id' in st.session_state and user.role == UserRole.INSTRUCTOR:
+                    # Note: user.role is still the enum object here, not the string value
+                    session_id = st.session_state.pending_powerpoint_session_id
+                    st.session_state.active_session_id = session_id
+                    del st.session_state.pending_powerpoint_session_id
+                
+                # Force rerun to redirect
                 st.rerun()
             else:
-                st.error("Invalid username or password")
+                st.error("❌ Invalid username or password")
         except Exception as e:
-            st.error(f"Login error: {e}")
+            st.error(f"❌ Login error: {str(e)}")
+            import traceback
+            st.error(f"**Details:**\n```\n{traceback.format_exc()}\n```")
     
     def _handle_registration(
         self,

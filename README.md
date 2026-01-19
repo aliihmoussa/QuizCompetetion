@@ -1,6 +1,6 @@
 # Quiz Competition App 🏆
 
-A real-time quiz competition web application built with Python, Streamlit, and PostgreSQL. Inspired by ClassPoint's competition mode, this app allows instructors to create engaging quiz competitions where students compete based on correctness and speed.
+A real-time quiz competition platform with **deep PowerPoint integration**. Built with Python, Streamlit, and PostgreSQL, this platform enables instructors to create and launch interactive quiz competitions directly from PowerPoint presentations, while students participate via a modern web interface.
 
 ## Features
 
@@ -14,6 +14,7 @@ A real-time quiz competition web application built with Python, Streamlit, and P
 - 💾 Export results as CSV
 - 🔐 Secure authentication and role-based access
 - 👥 Student management and tracking
+- 📊 **PowerPoint Integration** - Create and launch quizzes directly from PowerPoint presentations
 
 ### For Students
 - 🎯 Join sessions with simple session codes
@@ -22,96 +23,177 @@ A real-time quiz competition web application built with Python, Streamlit, and P
 - 📊 View personal performance and rankings
 - 📱 Modern, responsive UI
 
-## Tech Stack
+## Architecture
 
-- **Frontend:** Streamlit 1.31.0
-- **Backend:** Python 3.11+
-- **Database:** PostgreSQL 15
-- **ORM:** SQLAlchemy 2.0
-- **Containerization:** Docker & Docker Compose
-- **Authentication:** bcrypt for password hashing
-- **Utilities:** QR code generation, pandas, altair
+```
+┌─────────────────┐
+│ PowerPoint Add-in│
+│  (Office.js)     │
+└────────┬─────────┘
+         │ HTTPS (via ngrok)
+         ▼
+┌─────────────────┐
+│  ngrok Tunnel   │
+│  (Port 8765)    │
+└────────┬─────────┘
+         │
+         ▼
+┌─────────────────┐
+│  FastAPI Server │
+│  (Port 8765)    │
+└────────┬─────────┘
+         │
+         ├──────────────┐
+         ▼              ▼
+┌──────────────┐  ┌──────────────┐
+│  PostgreSQL  │  │ Streamlit App│
+│  Database    │  │  (Port 8501) │
+└──────────────┘  └──────────────┘
+```
 
-## Getting Started
+## Quick Start
 
 ### Prerequisites
 
-- Docker and Docker Compose installed
-- Git
+- Python 3.8+
+- PostgreSQL 12+
+- ngrok account (for PowerPoint Online)
 
 ### Installation
 
-1. Clone the repository:
+1. **Clone the repository:**
 ```bash
 git clone <repository-url>
 cd quiz-competition-app
 ```
 
-2. Create environment file:
-```bash
-cp env.example .env
-```
-
-Edit `.env` with your database credentials:
-```env
-DB_HOST=postgres
-DB_PORT=5432
-DB_NAME=quizdb
-DB_USER=quizuser
-DB_PASSWORD=quizpass
-```
-
-3. Build and run with Docker Compose:
-```bash
-docker-compose up --build
-```
-
-4. Access the application:
-```
-Open your browser and navigate to: http://localhost:8501
-```
-
-### Without Docker (Local Development)
-
-1. Install PostgreSQL 15 and create a database
-
-2. Create a virtual environment:
+2. **Create virtual environment:**
 ```bash
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-3. Install dependencies:
+3. **Install dependencies:**
 ```bash
 pip install -r requirements.txt
 ```
 
-4. Set environment variables:
+4. **Set up database:**
 ```bash
-export DB_HOST=localhost
-export DB_PORT=5432
-export DB_NAME=quizdb
-export DB_USER=quizuser
-export DB_PASSWORD=quizpass
+# Create PostgreSQL database
+createdb quizdb
+
+# Or use Docker
+docker-compose up -d postgres
 ```
 
-Or create a `.env` file with the above variables.
+5. **Configure environment:**
+```bash
+cp env.example .env
+# Edit .env with your database credentials
+```
 
-5. Run the application:
+6. **Initialize database:**
+```bash
+python -c "from database import init_db; init_db()"
+```
+
+7. **Start services:**
+
+**Terminal 1 - Streamlit App:**
 ```bash
 streamlit run app.py
 ```
 
+**Terminal 2 - FastAPI Server:**
+```bash
+python start_powerpoint_api.sh
+# or
+uvicorn api.powerpoint_server:app --host localhost --port 8765
+```
+
+**Terminal 3 - Add-in Server (for development):**
+```bash
+cd addin
+python3 -m http.server 3000
+```
+
+**Terminal 4 - ngrok (for PowerPoint Online):**
+```bash
+ngrok http 8765
+```
+
+8. **Access the application:**
+- Streamlit: http://localhost:8501
+- API Server: http://localhost:8765
+- Add-in: http://localhost:3000
+
+### PowerPoint Add-in Setup
+
+**For PowerPoint Online:**
+1. Start ngrok: `ngrok http 8765`
+2. Update `addin/manifest/manifest.xml` with ngrok HTTPS URL
+3. Upload manifest in PowerPoint Online: Insert → Add-ins → Upload My Add-in
+
+**For PowerPoint Desktop:**
+1. Use `addin/manifest/manifest.dev.xml` (localhost URLs)
+2. Sideload via: Insert → Get Add-ins → Upload My Add-in
+
+See [docs/ADDIN_SETUP.md](docs/ADDIN_SETUP.md) for detailed instructions.
+
+## Project Structure
+
+```
+quiz-competition-app/
+├── addin/                    # PowerPoint add-in
+│   ├── manifest/            # Manifest files (prod/dev)
+│   ├── src/
+│   │   ├── js/              # JavaScript files
+│   │   │   ├── api-client.js
+│   │   │   ├── taskpane.js
+│   │   │   ├── ribbon.js
+│   │   │   └── presentation-handler.js
+│   │   ├── css/             # Stylesheets
+│   │   └── html/            # HTML templates
+│   ├── components/          # HTML components
+│   ├── assets/              # Icons and images
+│   ├── scripts/             # Utility scripts
+│   └── README.md            # Add-in specific docs
+├── api/                      # FastAPI server
+│   └── powerpoint_server.py
+├── app.py                   # Streamlit application
+├── database/                # Database models and access
+├── features/                # Business logic
+│   ├── quiz/
+│   ├── session/
+│   ├── scoring/
+│   └── student/
+├── shared/                  # Shared utilities
+├── ui/                      # Streamlit UI components
+├── orchestrators/           # Presentation layer
+├── pages/                   # Page entry points
+├── docs/                    # Documentation
+│   ├── INTEGRATION_OVERVIEW.md
+│   ├── NGROK_SETUP.md
+│   ├── ADDIN_SETUP.md
+│   ├── MANIFEST_CONFIG.md
+│   ├── API_ENDPOINTS.md
+│   └── TROUBLESHOOTING.md
+└── README.md               # This file
+```
+
+## Documentation
+
+Comprehensive documentation is available in the `docs/` folder:
+
+- **[Integration Overview](docs/INTEGRATION_OVERVIEW.md)** - System architecture and data flow
+- **[ngrok Setup](docs/NGROK_SETUP.md)** - Detailed ngrok configuration guide
+- **[Add-in Setup](docs/ADDIN_SETUP.md)** - PowerPoint add-in installation and configuration
+- **[Manifest Configuration](docs/MANIFEST_CONFIG.md)** - Understanding and configuring manifest.xml
+- **[API Endpoints](docs/API_ENDPOINTS.md)** - Complete API reference
+- **[Troubleshooting](docs/TROUBLESHOOTING.md)** - Common issues and solutions
+
 ## Usage Guide
-
-### Session Model
-
-**Important:** One Quiz = One Session with ALL Questions
-
-- When you start a session, ALL questions from that quiz are included
-- Students join the session once and progress through all questions
-- The session tracks progression and scores across all questions
-- Leaderboard is calculated based on performance across all questions in the session
 
 ### For Instructors
 
@@ -119,46 +201,33 @@ streamlit run app.py
 2. **Create a Quiz:**
    - Go to "Create Quiz"
    - Enter quiz title and description
-   - Add questions with 4 options each (all questions will be part of one session)
+   - Add questions with 4 options each
    - Mark the correct answer
    - Set time limit per question (default: 30 seconds)
-3. **Edit Quizzes:**
-   - Go to "My Quizzes"
-   - Click "Edit" on any quiz
-   - Modify quiz title, description, questions, or options
+3. **Or Use PowerPoint Add-in:**
+   - Open PowerPoint
+   - Use "Add Multiple Choice" button
+   - Create questions directly in slides
 4. **Start a Session:**
-   - Go to "My Quizzes"
-   - Click "Start Session" on your quiz
-   - ONE session is created for the ENTIRE quiz (all questions included)
-   - Share the session code with students (displayed with QR code)
+   - Select a quiz
+   - Click "Start Session"
+   - Share the session code with students
 5. **Run the Competition:**
    - Navigate to "Active Session"
-   - See participants join in real-time
    - Progress through questions
-   - View leaderboard after each question
+   - View real-time leaderboard
    - End session when complete
-6. **View Results:**
-   - Access detailed results from completed sessions
-   - View leaderboards, individual student performance
-   - Export results as CSV
-7. **Student Management:**
-   - View all registered students
-   - See student participation history
 
 ### For Students
 
 1. **Register/Login** as a student
 2. **Join a Session:**
-   - Enter the session code provided by your instructor
+   - Enter the session code
    - Click "Join Session"
 3. **Participate:**
-   - Wait for questions to appear
-   - Select your answer quickly (speed matters!)
-   - View your ranking on the leaderboard
-   - Progress through all questions automatically
-4. **View Results:**
-   - See final rankings when the session ends
-   - View your performance history
+   - Answer questions quickly (speed matters!)
+   - View your ranking on leaderboard
+   - Progress through all questions
 
 ## Scoring System
 
@@ -168,163 +237,100 @@ streamlit run app.py
 - **Incorrect Answer:** 0 points
 - **Leaderboard Ranking:** Sorted by total points, then by accuracy
 
-## Database Schema
+## Tech Stack
 
-The application uses 7 main tables:
-- `users` - User accounts (instructors and students) with UUID primary keys
-- `quizzes` - Quiz definitions
-- `questions` - Quiz questions with ordering
-- `question_options` - Answer options for questions
-- `quiz_sessions` - Active/past quiz sessions
-- `session_participants` - Session participation tracking
-- `student_answers` - Student responses with timestamps
-
-## Project Structure
-
-```
-quiz-competition-app/
-├── app.py                      # Main Streamlit entry point
-├── config.py                   # Configuration and settings
-├── database/
-│   ├── __init__.py            # Database connection setup
-│   ├── connection.py          # Database connection management
-│   ├── base_data_access.py    # Base data access layer
-│   ├── enums.py               # Database enums (UserRole, SessionStatus)
-│   └── models/                # SQLAlchemy ORM models
-│       ├── user.py
-│       ├── quiz.py
-│       ├── question.py
-│       ├── question_option.py
-│       ├── quiz_session.py
-│       ├── session_participiant.py
-│       └── student_ansawer.py
-├── pages/                      # Simple entry points
-│   ├── auth.py                # Authentication page
-│   ├── instructor_dashboard.py # Instructor dashboard entry
-│   └── student_dashboard.py    # Student dashboard entry
-├── orchestrators/              # Presentation layer orchestrators
-│   ├── base_orchestrator.py   # Base orchestrator class
-│   ├── auth_orchestrator.py   # Authentication orchestrator
-│   ├── instructor_orchestrator.py # Instructor feature orchestrator
-│   └── student_orchestrator.py    # Student feature orchestrator
-├── ui/                         # UI view components
-│   ├── components/            # Reusable UI components
-│   ├── instructor/            # Instructor UI views
-│   │   ├── dashboard.py
-│   │   ├── quiz_management.py
-│   │   ├── session_management.py
-│   │   ├── results.py
-│   │   └── student_management.py
-│   └── student/               # Student UI views
-│       ├── dashboard.py
-│       ├── session_view.py
-│       └── leaderboard_view.py
-├── features/                   # Feature-based business logic
-│   ├── quiz/                  # Quiz feature module
-│   │   ├── quiz_service.py
-│   │   ├── quiz_data_access.py
-│   │   └── question_data_access.py
-│   ├── session/                # Session feature module
-│   │   ├── session_service.py
-│   │   ├── session_data_access.py
-│   │   └── participant_data_access.py
-│   ├── scoring/                # Scoring feature module
-│   │   ├── scoring_service.py
-│   │   └── scoring_data_access.py
-│   └── student/                # Student feature module
-│       ├── student_service.py
-│       └── student_data_access.py
-├── shared/                     # Shared utilities
-│   ├── auth_helpers.py        # Authentication utilities
-│   ├── session_code.py        # Session code generation
-│   ├── styles.py              # CSS styling
-│   ├── notifications.py       # Notification system
-│   ├── auto_refresh.py        # Auto-refresh functionality
-│   ├── ui_components.py       # Reusable UI components
-│   └── core/                  # Core utilities
-│       ├── decorators.py
-│       ├── state_manager.py
-│       └── validators.py
-├── requirements.txt
-├── Dockerfile
-├── docker-compose.yml
-├── env.example
-└── README.md
-```
-
-## Architecture
-
-The application follows a **feature-based, layered architecture**:
-
-1. **Pages** - Entry points that instantiate orchestrators
-2. **Orchestrators** - Coordinate UI views and delegate to services
-3. **UI Views** - Modular UI components organized by user role
-4. **Services** - Business logic organized by feature domain
-5. **Data Access** - Database operations organized by feature domain
-6. **Shared** - Common utilities and helpers
-
-See [README_ARCHITECTURE.md](README_ARCHITECTURE.md) for detailed architecture documentation.
+- **Frontend:** Streamlit 1.31.0
+- **Backend:** Python 3.11+ with FastAPI
+- **Database:** PostgreSQL 15
+- **ORM:** SQLAlchemy 2.0
+- **PowerPoint Integration:** Office.js add-in
+- **Tunneling:** ngrok (for PowerPoint Online)
+- **Authentication:** bcrypt for password hashing
 
 ## Configuration
 
-Environment variables (in `.env` or docker-compose.yml):
+### Environment Variables (.env)
 
 ```env
-DB_HOST=postgres          # Database host
-DB_PORT=5432             # Database port
-DB_NAME=quizdb           # Database name
-DB_USER=quizuser         # Database user
-DB_PASSWORD=quizpass     # Database password
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=quizdb
+DB_USER=quizuser
+DB_PASSWORD=quizpass
+POWERPOINT_API_PORT=8765
+STREAMLIT_SERVER_PORT=8501
 ```
 
-Application settings (in `config.py`):
+### Application Settings (config.py)
 
 ```python
-BASE_POINTS = 1000                    # Points for correct answer
-SPEED_PENALTY_MULTIPLIER = 0.3       # Speed penalty factor
-DEFAULT_QUESTION_TIME = 30           # Default time limit (seconds)
-SESSION_CODE_LENGTH = 5              # Length of session codes
-AUTO_REFRESH_ACTIVE_SESSION = 3      # Auto-refresh interval (seconds)
+BASE_POINTS = 1000
+SPEED_PENALTY_MULTIPLIER = 0.3
+DEFAULT_QUESTION_TIME = 30
+SESSION_CODE_LENGTH = 5
 ```
 
 ## Development
 
 ### Code Organization
 
-- **Feature-based modules** - Each feature (quiz, session, scoring, student) has its own service and data access layer
+- **Feature-based modules** - Each feature has its own service and data access layer
 - **Separation of concerns** - UI, business logic, and data access are clearly separated
-- **Base classes** - `BaseOrchestrator` and `BaseDataAccess` provide common functionality
-- **Type hints** - Code includes type hints for better IDE support and documentation
-- **UUID primary keys** - All entities use UUID for better distributed system support
+- **Modular add-in** - HTML components split for better maintainability
+- **Type hints** - Code includes type hints for better IDE support
+- **UUID primary keys** - All entities use UUID
 
-### Running Tests
+### Running in Development
 
 ```bash
-# TODO: Add tests
-pytest
+# Start all services
+./start.sh
+
+# Or individually:
+streamlit run app.py &
+python start_powerpoint_api.sh &
+cd addin && python3 -m http.server 3000 &
+ngrok http 8765
 ```
 
-### Code Quality
+## PowerPoint Integration
 
-The codebase follows:
-- PEP 8 style guidelines
-- Type hints where applicable
-- Comprehensive docstrings
-- Feature-based organization
+The platform's core feature is seamless PowerPoint integration:
 
-## Future Enhancements
+- ✅ Create quiz questions directly in PowerPoint slides
+- ✅ One-click launch during presentations
+- ✅ Real-time synchronization
+- ✅ Works with PowerPoint Online and Desktop
+- ✅ Cross-platform support
 
-- [ ] Advanced analytics dashboard
-- [ ] Question bank management
-- [ ] CSV import for questions
-- [ ] Image support in questions
-- [ ] True real-time updates with WebSockets
-- [ ] Mobile-responsive design improvements
-- [ ] Team competitions
-- [ ] Customizable scoring formulas
-- [ ] Question difficulty levels
-- [ ] Student practice mode
-- [ ] Unit and integration tests
+**Quick Setup:**
+1. Start API server and ngrok
+2. Configure add-in (see [docs/ADDIN_SETUP.md](docs/ADDIN_SETUP.md))
+3. Upload manifest to PowerPoint
+4. Start creating questions!
+
+## Docker Support
+
+```bash
+# Build and run
+docker-compose up --build
+
+# Services:
+# - Streamlit: http://localhost:8501
+# - FastAPI: http://localhost:8765
+# - Add-in: http://localhost:3000
+# - PostgreSQL: localhost:5410
+```
+
+## Troubleshooting
+
+See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for common issues and solutions.
+
+Common issues:
+- Add-in not loading → Check manifest and server
+- API connection failed → Verify ngrok and API server
+- Authentication issues → Clear stored credentials
+- Database errors → Check connection and migrations
 
 ## Contributing
 
@@ -340,4 +346,4 @@ For issues, questions, or suggestions, please open an issue on the GitHub reposi
 
 ---
 
-Built with ❤️ using Python, Streamlit, and PostgreSQL
+Built with ❤️ using Python, Streamlit, PostgreSQL, and Office.js

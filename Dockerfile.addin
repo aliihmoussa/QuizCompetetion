@@ -1,0 +1,22 @@
+# Simple HTTP server for Office.js add-in files
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Create addin directory
+RUN mkdir -p /app/addin
+
+# Expose port for add-in server
+EXPOSE 3000
+
+# Run simple HTTP server
+CMD ["python3", "-m", "http.server", "3000", "--directory", "/app/addin"]
+
+
+
+
+
+
+
+

@@ -1,0 +1,26 @@
+<!-- Settings Section -->
+<div id="settings-section" class="section" style="display: none;">
+    <h2>⚙️ Settings</h2>
+    <div style="padding: 12px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 4px; margin-bottom: 16px; font-size: 12px;">
+        <strong>⚠️ Important for PowerPoint Online:</strong><br/>
+        You need ngrok tunnel for API server (port 8765).<br/>
+        Run: <code style="background: #fff; padding: 2px 4px; border-radius: 2px;">ngrok http 8765</code><br/>
+        Then enter the HTTPS URL below.
+    </div>
+    <div class="form-group">
+        <label for="api-url-input">API Server URL:</label>
+        <input type="text" id="api-url-input" placeholder="http://localhost:8765 or https://your-ngrok-url.ngrok-free.dev" style="width: 100%;" />
+        <small style="color: #6b7280; display: block; margin-top: 4px;">
+            For PowerPoint Online: Use ngrok HTTPS URL (e.g., https://abc123.ngrok-free.dev)<br/>
+            For Desktop PowerPoint: Use http://localhost:8765
+        </small>
+        <button id="save-api-url-btn" class="btn btn-primary" style="margin-top: 8px;">Save API URL</button>
+        <button id="test-api-url-btn" class="btn btn-secondary" style="margin-top: 8px; margin-left: 8px;">Test Connection</button>
+    </div>
+    <div id="api-url-status" class="status-message" style="display: none; margin-top: 8px;"></div>
+    <div style="margin-top: 16px; padding: 12px; background: #f3f4f6; border-radius: 6px; font-size: 12px;">
+        <strong>Current API URL:</strong>
+        <div id="current-api-url" style="margin-top: 4px; font-family: monospace; color: #2563eb;"></div>
+    </div>
+</div>
+
