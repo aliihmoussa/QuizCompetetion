@@ -10,16 +10,31 @@ from pathlib import Path
 log_dir = Path("logs")
 log_dir.mkdir(exist_ok=True)
 
+# Configure logging handlers
+handlers = [
+    # Log to console
+    logging.StreamHandler(sys.stdout)
+]
+
+# Try to add file handler, but don't fail if we can't write to it
+try:
+    log_file = log_dir / "app.log"
+    # Try to open file to check permissions
+    if log_file.exists() and not log_file.is_file():
+        # If it's not a regular file, skip file logging
+        pass
+    else:
+        handlers.append(logging.FileHandler(log_file))
+except (PermissionError, OSError) as e:
+    # If we can't write to the log file, just use console logging
+    print(f"Warning: Could not create log file: {e}")
+    print("Continuing with console logging only...")
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        # Log to file
-        logging.FileHandler(log_dir / "app.log"),
-        # Log to console
-        logging.StreamHandler(sys.stdout)
-    ]
+    handlers=handlers
 )
 
 # Create logger
