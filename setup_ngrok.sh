@@ -43,7 +43,7 @@ echo "✅ ngrok is configured"
 echo ""
 
 # Extract existing ngrok URL from manifest
-MANIFEST_FILE="addin/manifest.xml"
+MANIFEST_FILE="addin/manifest/manifest.xml"
 if [ -f "$MANIFEST_FILE" ]; then
     EXISTING_NGROK_URL=$(grep -oP 'https://[^/]*\.ngrok[^/]*\.dev' "$MANIFEST_FILE" | head -1)
     if [ ! -z "$EXISTING_NGROK_URL" ]; then
@@ -252,7 +252,7 @@ echo ""
 if [ ! -z "$ADDIN_URL" ] && [ "$ADDIN_URL" != "$EXISTING_NGROK_URL" ]; then
     echo "1. Re-upload manifest in PowerPoint Online:"
     echo "   - Go to: Insert → Add-ins → Upload My Add-in"
-    echo "   - Click 'Browse...' and select: addin/manifest.xml"
+    echo "   - Click 'Browse...' and select: addin/manifest/manifest.xml"
     echo "   - Or use URL: $ADDIN_URL/manifest.xml"
     echo ""
 else

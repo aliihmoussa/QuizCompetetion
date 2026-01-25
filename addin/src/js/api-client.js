@@ -163,6 +163,7 @@ async function callAPI(endpoint, method = 'GET', data = null) {
     method: method,
     headers: {
       'Content-Type': 'application/json',
+      'ngrok-skip-browser-warning': 'true',
     },
   };
   
@@ -235,6 +236,7 @@ async function testApiConnection(url = null) {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true',
       }
     }, 10000); // 10 second timeout for test
     

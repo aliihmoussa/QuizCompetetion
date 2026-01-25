@@ -79,7 +79,7 @@ except:
         echo ""
         
         # Check manifest
-        MANIFEST_FILE="addin/manifest.xml"
+        MANIFEST_FILE="addin/manifest/manifest.xml"
         if [ -f "$MANIFEST_FILE" ]; then
             MANIFEST_URL=$(grep -oP 'https://[^/]*\.ngrok[^/]*\.dev' "$MANIFEST_FILE" | head -1)
             if [ ! -z "$MANIFEST_URL" ]; then
